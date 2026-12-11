@@ -1,21 +1,35 @@
-//
-//  ContentView.swift
-//  MyWallet
-//
-//  Created by Fatma Kıymazaslan on 1.07.2026.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var lockManager = AppLockManager.shared
+    @AppStorage(AppStorageKey.hasCompletedOnboarding) private var hasCompletedOnboarding = false
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        ZStack {
+            if hasCompletedOnboarding {
+                MainView()
+                if lockManager.isLocked {
+                    AppLockView(manager: lockManager)
+                        .transition(.opacity)
+                        .zIndex(10)
+                }
+            } else {
+                OnboardingView()
+                    .transition(.opacity)
+            }
         }
-        .padding()
+        .task { await lockManager.unlockIfNeeded() }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:
+                Task { await lockManager.unlockIfNeeded() }
+            case .background:
+                lockManager.lock()
+            default:
+                break
+            }
+        }
     }
 }
 

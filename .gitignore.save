@@ -1,0 +1,24 @@
+# Xcode
+DerivedData/
+.build/
+.xcresult/
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+*.xccheckout
+
+# macOS
+.DS_Store
+
+# Archives
+*.xcarchive
+
+# Certificates and secrets
+*.p12
+*.mobileprovision
+*.cer
+*.key
+.env
+
+
+
